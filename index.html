@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyMart — Study Notes Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<div class="toast" id="toast">
+  <span class="toast-icon">🛒</span>
+  <span id="toast-msg">Added to cart!</span>
+</div>
+
+<nav class="top">
+  <span class="logo" onclick="showScreen('home')">StudyMart</span>
+  <div class="nav-links">
+    <a onclick="showScreen('browse')">Browse</a>
+    <a onclick="showScreen('sell')">Sell Notes</a>
+    <a onclick="showScreen('subjects')">Subjects</a>
+    <a onclick="showScreen('topsellers')">Top Sellers</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-sell" onclick="showScreen('sell')">+ Sell Notes</button>
+    <button class="cart-btn" onclick="showScreen('cart')">
+      <span>🛒</span>
+      <span>Cart</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="nav-cta" id="signInBtn" onclick="showScreen('signin')">Sign In</button>
+    <div class="user-avatar" id="userAvatar" onclick="toggleProfileMenu()">A</div>
+    <div class="profile-menu" id="profileMenu">
+      <div class="profile-menu-header">
+        <div class="profile-menu-avatar" id="profileMenuAvatar">A</div>
+        <div>
+          <div class="profile-menu-name" id="profileMenuName">Pengguna</div>
+          <div class="profile-menu-email" id="profileMenuEmail">pengguna@email.com</div>
+        </div>
+      </div>
+      <div class="profile-menu-divider"></div>
+      <div class="profile-menu-item" onclick="showToast('👤','Halaman profil segera hadir!');closeProfileMenu()">👤 Profil Saya</div>
+      <div class="profile-menu-item" onclick="showScreen('wallet');closeProfileMenu()">💰 Dompet Saya</div>
+      <div class="profile-menu-item" onclick="showToast('📦','Pembelian saya segera hadir!');closeProfileMenu()">📦 Pembelian Saya</div>
+      <div class="profile-menu-item" onclick="showScreen('sell');closeProfileMenu()">💸 Catatan Saya</div>
+      <div class="profile-menu-item" onclick="showToast('⚙️','Pengaturan segera hadir!');closeProfileMenu()">⚙️ Pengaturan</div>
+      <div class="profile-menu-divider"></div>
+      <div class="profile-menu-item signout" onclick="handleSignOut()">🚪 Sign Out</div>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<div class="screen active" id="screen-home">
+  <div class="hero">
+    <div class="eyebrow">✦ The Study Notes Marketplace</div>
+    <h1>Buy & sell <em>brilliant</em><br/>study notes</h1>
+    <p class="lead">Access top-quality, student-made notes from every subject. Or earn money sharing yours with thousands of learners.</p>
+    <div class="search-bar">
+      <input type="text" placeholder="Search notes, subjects, courses…" id="searchInput" />
+      <select>
+        <option>All Subjects</option>
+        <option>Biology</option>
+        <option>Chemistry</option>
+        <option>Mathematics</option>
+        <option>History</option>
+        <option>Psychology</option>
+        <option>Economics</option>
+      </select>
+      <button class="search-btn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-num">48K+</span><span class="stat-label">Notes listed</span></div>
+      <div class="stat"><span class="stat-num">120K</span><span class="stat-label">Students helped</span></div>
+      <div class="stat"><span class="stat-num">Rp 38,4M</span><span class="stat-label">Dibayar ke penjual</span></div>
+      <div class="stat"><span class="stat-num">4.9★</span><span class="stat-label">Avg rating</span></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>Trending this week</h2>
+    <span class="meta">handpicked for you ✦</span>
+  </div>
+  <div class="notes-grid" id="homeGrid"></div>
+
+  <div class="howto">
+    <div class="howto-head">
+      <h2>How it works</h2>
+      <span class="tag">simple as 1-2-3</span>
+    </div>
+    <div class="howto-steps">
+      <div class="howto-step">
+        <span class="num">1</span>
+        <h3>Find your notes</h3>
+        <p>Search by subject, course, university, or keyword. Filter by price, rating, and file format to find exactly what you need.</p>
+      </div>
+      <div class="howto-step">
+        <span class="num">2</span>
+        <h3>Preview & purchase</h3>
+        <p>Read sample pages before you buy. Instant secure download the moment your payment goes through — no waiting.</p>
+      </div>
+      <div class="howto-step">
+        <span class="num">3</span>
+        <h3>Study smarter</h3>
+        <p>Access your notes from any device, anytime. Verified by students, for students — with a money-back guarantee.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-browse">
+  <span class="back-link" onclick="showScreen('home')">← Back to Home</span>
+  <div class="browse-header">
+    <h1>All Study Notes</h1>
+    <span class="results-meta">24 results found</span>
+  </div>
+  <div class="browse-layout">
+    <aside class="filters">
+      <div class="filter-group">
+        <div class="filter-label">Subject</div>
+        <label class="filter-option"><input type="checkbox" checked /> Biology <span class="filter-count">142</span></label>
+        <label class="filter-option"><input type="checkbox" /> Chemistry <span class="filter-count">98</span></label>
+        <label class="filter-option"><input type="checkbox" /> Mathematics <span class="filter-count">204</span></label>
+        <label class="filter-option"><input type="checkbox" /> History <span class="filter-count">77</span></label>
+        <label class="filter-option"><input type="checkbox" /> Psychology <span class="filter-count">133</span></label>
+        <label class="filter-option"><input type="checkbox" /> Economics <span class="filter-count">89</span></label>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Harga</div>
+        <label class="filter-option"><input type="radio" name="price" checked /> Semua harga</label>
+        <label class="filter-option"><input type="radio" name="price" /> Di bawah Rp 80.000</label>
+        <label class="filter-option"><input type="radio" name="price" /> Rp 80.000 – 240.000</label>
+        <label class="filter-option"><input type="radio" name="price" /> Rp 240.000+</label>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Rating</div>
+        <label class="filter-option"><input type="checkbox" /> 4.5★ & above</label>
+        <label class="filter-option"><input type="checkbox" /> 4.0★ & above</label>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Format</div>
+        <label class="filter-option"><input type="checkbox" checked /> PDF</label>
+        <label class="filter-option"><input type="checkbox" /> Word Doc</label>
+        <label class="filter-option"><input type="checkbox" /> Slides</label>
+      </div>
+    </aside>
+    <div class="notes-grid" id="browseGrid"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-detail">
+  <span class="back-link" onclick="showScreen('browse')">← Back to Browse</span>
+  <div class="detail-layout">
+    <div>
+      <div class="detail-thumb">
+        <div class="detail-thumb-text" id="detailThumbText">Biology<br/>Complete Notes</div>
+      </div>
+      <h1 class="detail-h1" id="detailTitle">Complete A-Level Biology Notes</h1>
+      <div class="detail-meta">
+        <span id="detailSubject">Biology</span>
+        <span class="dot">·</span>
+        <span>⭐ 4.9 (312 reviews)</span>
+        <span class="dot">·</span>
+        <span>2,840 students</span>
+        <span class="dot">·</span>
+        <span>PDF · 148 pages</span>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-desc')">Description</div>
+        <div class="tab" onclick="switchTab(this,'tab-preview')">Preview</div>
+        <div class="tab" onclick="switchTab(this,'tab-reviews')">Reviews (312)</div>
+      </div>
+      <div class="tab-content active" id="tab-desc">
+        <div class="description">
+          <p>Comprehensive, exam-focused notes covering every topic in the A-Level Biology specification. Written by a student who scored an A* — these notes are clear, concise, and packed with diagrams, mnemonics, and exam tips.</p>
+          <p>Topics are colour-coded and follow a logical progression, making revision intuitive. Each section concludes with key definitions and a summary table for quick recall during exam season.</p>
+        </div>
+        <h4 style="font-family:'Fraunces',serif;font-size:16px;margin:20px 0 12px;">Table of Contents</h4>
+        <ul class="toc-list">
+          <li>1. Cell Biology</li><li>9. Ecology</li>
+          <li>2. Cell Division</li><li>10. Inheritance</li>
+          <li>3. Transport in Cells</li><li>11. Populations</li>
+          <li>4. DNA & Proteins</li><li>12. Gene Technology</li>
+          <li>5. Photosynthesis</li><li>13. Homeostasis</li>
+          <li>6. Respiration</li><li>14. Excretion</li>
+          <li>7. Nervous System</li><li>15. Exam Tips & FAQ</li>
+          <li>8. Hormones</li><li>16. Diagrams Bank</li>
+        </ul>
+      </div>
+      <div class="tab-content" id="tab-preview">
+        <div class="preview-page">
+          <h3>Section 1 — Cell Biology</h3>
+          <p style="font-size:14px;color:var(--ink-2);line-height:1.65;">All living organisms are composed of cells. The cell is the fundamental unit of life. Prokaryotic cells lack a nucleus and membrane-bound organelles, while eukaryotic cells possess both…</p>
+          <p style="font-size:14px;color:var(--ink-2);line-height:1.65;margin-top:10px;">Key terms: <strong>organelle, plasma membrane, nucleus, mitochondria, ribosome, endoplasmic reticulum</strong>…</p>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3);text-align:center;">Purchase to unlock all 148 pages</p>
+      </div>
+      <div class="tab-content" id="tab-reviews">
+        <div class="review-item">
+          <div class="review-header">
+            <div class="avatar">MK</div>
+            <div><div class="review-name">Mia K.</div><div class="review-date">2 weeks ago · ⭐⭐⭐⭐⭐</div></div>
+          </div>
+          <p>Honestly the best notes I've found. Clear, well-structured, and actually helped me understand topics I'd struggled with all year. Got an A* in my mocks!</p>
+        </div>
+        <div class="review-item">
+          <div class="review-header">
+            <div class="avatar">JR</div>
+            <div><div class="review-name">James R.</div><div class="review-date">1 month ago · ⭐⭐⭐⭐⭐</div></div>
+          </div>
+          <p>The diagrams are really well drawn and the exam tips are super useful. Worth every penny.</p>
+        </div>
+        <div class="review-item">
+          <div class="review-header">
+            <div class="avatar">SA</div>
+            <div><div class="review-name">Sofia A.</div><div class="review-date">1 month ago · ⭐⭐⭐⭐☆</div></div>
+          </div>
+          <p>Very comprehensive. Some sections could use a bit more depth but overall very happy with the purchase.</p>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <div class="purchase-card">
+        <div class="price-big" id="detailPrice">Rp 159.000</div>
+        <div class="price-cents">One-time purchase · instant download</div>
+        <div class="seller-block">
+          <div class="avatar" style="width:46px;height:46px;font-size:15px;">AL</div>
+          <div class="seller-info">
+            <div class="seller-name">Alex L.</div>
+            <div class="seller-stats">⭐ 4.97 · 2,840 sales · Verified</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="addToCartBtn" onclick="addToCartFromDetail()">Add to Cart</button>
+        <div class="guarantee-note">
+          <span>🛡️</span>
+          <div><strong>Money-back guarantee</strong> — not what you expected? Full refund within 7 days.</div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:var(--ink-3);display:flex;flex-direction:column;gap:6px;">
+          <span>📄 PDF format · 148 pages</span>
+          <span>📥 Instant download after purchase</span>
+          <span>♾️ Lifetime access</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="screen" id="screen-cart">
+  <h1 class="cart-title">Your Cart</h1>
+  <p class="cart-subtitle" id="cartSubtitle">0 items</p>
+  <div class="cart-layout">
+    <div id="cartItemsContainer">
+      <div class="cart-empty" id="cartEmpty">
+        <div class="icon">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p>Find great study notes to add to your cart.</p>
+        <button class="btn-primary" style="width:auto;padding:12px 28px;" onclick="showScreen('browse')">Browse Notes</button>
+      </div>
+    </div>
+    <aside>
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-line"><span>Subtotal</span><span id="cartSubtotal">Rp 0</span></div>
+        <div class="summary-line"><span>Platform fee</span><span>Rp 0</span></div>
+        <hr class="summary-divider" />
+        <div class="summary-total"><span>Total</span><span id="cartTotal">Rp 0</span></div>
+        <div class="promo-row">
+          <input class="promo-input" type="text" placeholder="Promo code" />
+          <button class="promo-btn">Apply</button>
+        </div>
+        <button class="btn-primary" onclick="showScreen('checkout')" id="checkoutBtn" style="opacity:0.5;cursor:not-allowed;">Checkout</button>
+        <div class="secure-badge">🔒 Secure checkout · SSL encrypted</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="screen" id="screen-checkout">
+  <h1 class="checkout-h1">Checkout</h1>
+  <div class="checkout-layout">
+    <div>
+      <h3 style="font-family:'Fraunces',serif;font-size:20px;font-weight:500;margin-bottom:16px;">Contact details</h3>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First name</label><input class="form-input" type="text" placeholder="Alex" /></div>
+        <div class="form-group"><label class="form-label">Last name</label><input class="form-input" type="text" placeholder="Johnson" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email address</label><input class="form-input" type="email" placeholder="alex@university.edu" /></div>
+
+      <h3 style="font-family:'Fraunces',serif;font-size:20px;font-weight:500;margin:28px 0 16px;">Payment method</h3>
+      <div class="payment-method selected" onclick="selectPM(this)">
+        <input type="radio" name="pm" checked />
+        <div class="pm-logo">CARD</div>
+        <div class="pm-info"><div class="pm-name">Credit / Debit Card</div><div class="pm-desc">Visa, Mastercard, Amex</div></div>
+        <span class="pm-badge">Secure</span>
+      </div>
+      <div class="payment-method" onclick="selectPM(this)">
+        <input type="radio" name="pm" />
+        <div class="pm-logo">PP</div>
+        <div class="pm-info"><div class="pm-name">PayPal</div><div class="pm-desc">Fast, no card needed</div></div>
+      </div>
+      <div class="payment-method" onclick="selectPM(this)">
+        <input type="radio" name="pm" />
+        <div class="pm-logo">GPay</div>
+        <div class="pm-info"><div class="pm-name">Google Pay</div><div class="pm-desc">One-tap checkout</div></div>
+      </div>
+
+      <h3 style="font-family:'Fraunces',serif;font-size:20px;font-weight:500;margin:28px 0 16px;">Card details</h3>
+      <div class="form-group"><label class="form-label">Card number</label><input class="form-input" type="text" placeholder="1234 5678 9012 3456" /></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Expiry date</label><input class="form-input" type="text" placeholder="MM / YY" /></div>
+        <div class="form-group"><label class="form-label">CVV</label><input class="form-input" type="text" placeholder="•••" /></div>
+      </div>
+      <button class="btn-primary" onclick="completeCheckout()">Complete Purchase</button>
+    </div>
+    <aside>
+      <div class="summary-card">
+        <h3>Your order</h3>
+        <div id="checkoutItems"></div>
+        <div style="padding-top:14px;">
+          <div class="summary-line"><span>Subtotal</span><span id="checkoutSubtotal">Rp 0</span></div>
+          <div class="summary-line"><span>Platform fee</span><span>Rp 0</span></div>
+          <div class="summary-total" style="margin-top:10px;padding-top:14px;border-top:1px solid var(--ink);"><span>Total</span><span id="checkoutTotal">Rp 0</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="screen" id="screen-success">
+  <div class="success-state">
+    <div class="success-icon"></div>
+    <h1>You're all <em>set!</em></h1>
+    <p>Your notes are ready to download. Good luck with your studies! 🎓</p>
+    <div id="successDownloads"></div>
+    <div style="padding:20px;background:var(--highlight-soft);border-radius:12px;border:1px solid var(--highlight);text-align:center;">
+      <strong style="font-family:'Fraunces',serif;font-size:18px;">Rate your purchase</strong>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:4px;">Help other students find great notes</p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;" id="starRow">
+        <span style="font-size:30px;cursor:pointer;color:var(--ink-3);transition:color 0.1s;" onmouseover="hoverStars(1)" onmouseout="resetStars()" onclick="rateNote(1)">★</span>
+        <span style="font-size:30px;cursor:pointer;color:var(--ink-3);transition:color 0.1s;" onmouseover="hoverStars(2)" onmouseout="resetStars()" onclick="rateNote(2)">★</span>
+        <span style="font-size:30px;cursor:pointer;color:var(--ink-3);transition:color 0.1s;" onmouseover="hoverStars(3)" onmouseout="resetStars()" onclick="rateNote(3)">★</span>
+        <span style="font-size:30px;cursor:pointer;color:var(--ink-3);transition:color 0.1s;" onmouseover="hoverStars(4)" onmouseout="resetStars()" onclick="rateNote(4)">★</span>
+        <span style="font-size:30px;cursor:pointer;color:var(--ink-3);transition:color 0.1s;" onmouseover="hoverStars(5)" onmouseout="resetStars()" onclick="rateNote(5)">★</span>
+      </div>
+    </div>
+    <button class="btn-primary" style="margin-top:24px;" onclick="showScreen('home')">Back to Home</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-signin">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">StudyMart</div>
+      <div class="auth-tagline">The study notes marketplace</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</div>
+        <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</div>
+      </div>
+
+      <div id="authSignIn">
+        <button class="social-btn">
+          <div class="social-icon" style="background:#fff;border:1px solid #eee;">
+            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          </div>
+          Continue with Google
+        </button>
+        <button class="social-btn">
+          <div class="social-icon">
+            <svg viewBox="0 0 24 24" fill="white"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          </div>
+          Continue with GitHub
+        </button>
+        <div class="divider">or sign in with email</div>
+        <div class="form-group"><label class="form-label">Email address</label><input class="form-input" type="email" placeholder="you@university.edu" /></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="••••••••" /></div>
+        <a class="forgot-link">Forgot your password?</a>
+        <button class="auth-btn" onclick="handleSignIn()">Sign In →</button>
+        <p class="auth-note">Don't have an account? <a onclick="switchAuthTab('register')">Create one free</a></p>
+      </div>
+
+      <div id="authRegister" style="display:none;">
+        <button class="social-btn">
+          <div class="social-icon" style="background:#fff;border:1px solid #eee;">
+            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          </div>
+          Sign up with Google
+        </button>
+        <div class="divider">or use your email</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First name</label><input class="form-input" type="text" placeholder="Alex" /></div>
+          <div class="form-group"><label class="form-label">Last name</label><input class="form-input" type="text" placeholder="Johnson" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email address</label><input class="form-input" type="email" placeholder="you@university.edu" /></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="At least 8 characters" /></div>
+        <button class="auth-btn" onclick="handleSignIn()">Create Account →</button>
+        <div class="register-perks">
+          <div class="perk"><span class="perk-icon">📥</span><span>Instant downloads after purchase</span></div>
+          <div class="perk"><span class="perk-icon">💸</span><span>Sell your notes and earn money</span></div>
+          <div class="perk"><span class="perk-icon">🛡️</span><span>Money-back guarantee on every purchase</span></div>
+        </div>
+        <p class="auth-note">Already have an account? <a onclick="switchAuthTab('signin')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-sell">
+  <div class="sell-hero">
+    <div>
+      <div class="eyebrow">✦ For Students, By Students</div>
+      <h1>Turn your notes into <em>income</em></h1>
+      <p>Thousands of students are looking for notes just like yours. Upload once, earn every time someone buys. It takes less than 5 minutes to list.</p>
+      <button class="sell-cta" onclick="document.getElementById('uploadSection').scrollIntoView({behavior:'smooth'})">
+        Start Selling ↓
+      </button>
+    </div>
+    <div class="sell-earning-card">
+      <div class="earn-big">Rp 13,5 jt</div>
+      <div class="earn-label">rata-rata seller dapat per tahun</div>
+      <div class="earn-breakdown">
+        <div class="earn-item"><span>Bagian kamu per penjualan</span><span>85%</span></div>
+        <div class="earn-item"><span>Platform fee</span><span>15%</span></div>
+        <div class="earn-item"><span>Jadwal pembayaran</span><span>Mingguan</span></div>
+        <div class="earn-item"><span>Min. pencairan</span><span>Rp 50.000</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sell-how">
+    <h2>How to sell your notes</h2>
+    <div class="sell-steps">
+      <div class="sell-step">
+        <div class="sell-step-num">01</div>
+        <h3>Upload your file</h3>
+        <p>PDF, Word, or PowerPoint. Up to 100MB per file. We support all major formats.</p>
+      </div>
+      <div class="sell-step">
+        <div class="sell-step-num">02</div>
+        <h3>Add details</h3>
+        <p>Give it a title, subject tag, description, and set your price. Takes 2 minutes.</p>
+      </div>
+      <div class="sell-step">
+        <div class="sell-step-num">03</div>
+        <h3>Get reviewed</h3>
+        <p>Our team checks for quality. Most listings go live within 24 hours.</p>
+      </div>
+      <div class="sell-step">
+        <div class="sell-step-num">04</div>
+        <h3>Start earning</h3>
+        <p>Get paid weekly via PayPal or bank transfer every time someone buys.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-area" id="uploadSection" onclick="triggerUpload()">
+    <div class="upload-icon">📁</div>
+    <h3>Drop your notes here</h3>
+    <p>or click to browse your files</p>
+    <div class="upload-formats">
+      <span class="format-pill">PDF</span>
+      <span class="format-pill">DOCX</span>
+      <span class="format-pill">PPTX</span>
+      <span class="format-pill">PAGES</span>
+      <span class="format-pill">Max 100MB</span>
+    </div>
+    <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(event)" />
+  </div>
+
+  <div class="sell-form" id="sellFormSection" style="display:none;">
+    <h2>Listing details</h2>
+    <div class="form-group">
+      <label class="form-label">Title *</label>
+      <input class="form-input" type="text" id="sellTitle" placeholder="e.g. Complete A-Level Biology Notes — AQA 2024" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Subject *</label>
+        <select class="form-input" id="sellSubject">
+          <option value="">Select subject…</option>
+          <option>Biology</option>
+          <option>Chemistry</option>
+          <option>Mathematics</option>
+          <option>Physics</option>
+          <option>History</option>
+          <option>Psychology</option>
+          <option>Economics</option>
+          <option>English Literature</option>
+          <option>Computer Science</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Level</label>
+        <select class="form-input">
+          <option>A-Level</option>
+          <option>GCSE</option>
+          <option>University</option>
+          <option>IB</option>
+          <option>AP</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <textarea class="form-input" rows="4" placeholder="What's covered? Who is it for? What makes it great?…" style="resize:vertical;"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Set your price *</label>
+      <div class="price-presets">
+        <span class="price-preset" onclick="selectPrice(this, 'Rp 25.000')">Rp 25.000</span>
+        <span class="price-preset active" onclick="selectPrice(this, 'Rp 49.000')">Rp 49.000</span>
+        <span class="price-preset" onclick="selectPrice(this, 'Rp 75.000')">Rp 75.000</span>
+        <span class="price-preset" onclick="selectPrice(this, 'Rp 99.000')">Rp 99.000</span>
+        <span class="price-preset" onclick="selectPrice(this, 'Rp 149.000')">Rp 149.000</span>
+        <span class="price-preset" onclick="selectPrice(this, 'Rp 199.000')">Rp 199.000</span>
+      </div>
+      <input class="form-input" type="text" id="sellPrice" value="Rp 49.000" style="margin-top:10px;max-width:180px;" placeholder="Harga custom" />
+    </div>
+    <div class="submit-row">
+      <button class="btn-submit" onclick="submitListing()">Publish Listing</button>
+      <button class="btn-preview-submit">Save as Draft</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-sell-success">
+  <div class="sell-success">
+    <div class="sell-success-icon">🎉</div>
+    <h1>Your notes are live!</h1>
+    <p>Your listing has been submitted for review and will go live within 24 hours. You'll get an email when it's approved.</p>
+    <div class="listing-preview">
+      <span class="lp-tag" id="liveTag">Biology</span>
+      <h3 id="liveTitle">Complete A-Level Biology Notes</h3>
+      <div class="lp-meta">PDF · Submitted just now · Under Review</div>
+      <div class="lp-price" id="livePrice">$4.99</div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-submit" onclick="showScreen('wallet')">💰 Lihat Dompet</button>
+      <button class="btn-preview-submit" onclick="showScreen('home')">Kembali ke Home</button>
+      <button class="btn-preview-submit" onclick="showScreen('sell')">Upload Lagi</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-wallet">
+  <div class="wallet-header">
+    <div>
+      <div class="eyebrow">💰 Admin Wallet</div>
+      <h1 class="wallet-title">Dompet Saya</h1>
+      <p class="wallet-sub">Pantau penghasilan & riwayat transaksi kamu</p>
+    </div>
+    <button class="wallet-withdraw-btn" onclick="doWithdraw()">💸 Tarik Dana</button>
+  </div>
+
+  <div class="wallet-cards">
+    <div class="wallet-card wallet-card-main">
+      <div class="wallet-card-label">Saldo Tersedia</div>
+      <div class="wallet-card-amount" id="walletBalance">Rp 0</div>
+      <div class="wallet-card-sub">Siap dicairkan</div>
+    </div>
+    <div class="wallet-card">
+      <div class="wallet-card-label">Total Pendapatan</div>
+      <div class="wallet-card-amount wallet-card-amount-sm" id="walletTotal">Rp 0</div>
+      <div class="wallet-card-sub">Sepanjang waktu</div>
+    </div>
+    <div class="wallet-card">
+      <div class="wallet-card-label">Sudah Dicairkan</div>
+      <div class="wallet-card-amount wallet-card-amount-sm" id="walletWithdrawn">Rp 0</div>
+      <div class="wallet-card-sub">Total penarikan</div>
+    </div>
+    <div class="wallet-card">
+      <div class="wallet-card-label">Catatan Terjual</div>
+      <div class="wallet-card-amount wallet-card-amount-sm" id="walletSales">0</div>
+      <div class="wallet-card-sub">Total transaksi</div>
+    </div>
+  </div>
+
+  <div class="wallet-breakdown">
+    <div class="wallet-section-title">Rincian Pendapatan</div>
+    <div class="wallet-breakdown-row">
+      <span>Gross penjualan</span><span id="wbGross">Rp 0</span>
+    </div>
+    <div class="wallet-breakdown-row">
+      <span>Platform fee (15%)</span><span id="wbFee" style="color:var(--coral);">− Rp 0</span>
+    </div>
+    <div class="wallet-breakdown-row wallet-breakdown-total">
+      <span>Bersih kamu (85%)</span><span id="wbNet">Rp 0</span>
+    </div>
+  </div>
+
+  <div class="wallet-history">
+    <div class="wallet-section-title">Riwayat Transaksi</div>
+    <div id="walletTxList">
+      <div class="wallet-empty">
+        <div style="font-size:48px;margin-bottom:12px;">💳</div>
+        <div style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:8px;">Belum ada transaksi</div>
+        <div style="color:var(--ink-3);font-size:14px;">Upload dan jual catatan kamu untuk mulai mendapatkan penghasilan!</div>
+        <button class="btn-primary" style="width:auto;padding:12px 28px;margin-top:20px;" onclick="showScreen('sell')">Mulai Jual</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-subjects">
+  <div class="subjects-hero">
+    <div class="eyebrow">✦ Explore by topic</div>
+    <h1>Browse by Subject</h1>
+    <p>Find notes organised by subject — from A-Level Sciences to University Law. Every subject, every level, all in one place.</p>
+  </div>
+
+  <div class="subjects-grid">
+    <div class="subject-card bio" onclick="browseSubject('Biology')">
+      <div class="subject-emoji">🧬</div>
+      <div>
+        <div class="subject-name">Biology</div>
+        <div class="subject-count">142 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>A-Level</span><span>GCSE</span><span>University</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card chem" onclick="browseSubject('Chemistry')">
+      <div class="subject-emoji">⚗️</div>
+      <div>
+        <div class="subject-name">Chemistry</div>
+        <div class="subject-count">98 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Organic</span><span>Physical</span><span>Inorganic</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card math" onclick="browseSubject('Mathematics')">
+      <div class="subject-emoji">📐</div>
+      <div>
+        <div class="subject-name">Mathematics</div>
+        <div class="subject-count">204 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Pure</span><span>Statistics</span><span>Mechanics</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card hist" onclick="browseSubject('History')">
+      <div class="subject-emoji">🏛️</div>
+      <div>
+        <div class="subject-name">History</div>
+        <div class="subject-count">77 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Modern</span><span>Medieval</span><span>World</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card psych" onclick="browseSubject('Psychology')">
+      <div class="subject-emoji">🧠</div>
+      <div>
+        <div class="subject-name">Psychology</div>
+        <div class="subject-count">133 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Cognitive</span><span>Social</span><span>Clinical</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card econ" onclick="browseSubject('Economics')">
+      <div class="subject-emoji">📊</div>
+      <div>
+        <div class="subject-name">Economics</div>
+        <div class="subject-count">89 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Micro</span><span>Macro</span><span>International</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card phys" onclick="browseSubject('Physics')">
+      <div class="subject-emoji">⚛️</div>
+      <div>
+        <div class="subject-name">Physics</div>
+        <div class="subject-count">116 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Mechanics</span><span>Waves</span><span>Quantum</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card eng" onclick="browseSubject('English')">
+      <div class="subject-emoji">📖</div>
+      <div>
+        <div class="subject-name">English Lit.</div>
+        <div class="subject-count">64 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Shakespeare</span><span>Poetry</span><span>Prose</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card cs" onclick="browseSubject('Computer Science')">
+      <div class="subject-emoji">💻</div>
+      <div>
+        <div class="subject-name">Comp. Science</div>
+        <div class="subject-count">188 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Algorithms</span><span>Networks</span><span>OOP</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card law" onclick="browseSubject('Law')">
+      <div class="subject-emoji">⚖️</div>
+      <div>
+        <div class="subject-name">Law</div>
+        <div class="subject-count">72 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Contract</span><span>Criminal</span><span>Tort</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card med" onclick="browseSubject('Medicine')">
+      <div class="subject-emoji">🩺</div>
+      <div>
+        <div class="subject-name">Medicine</div>
+        <div class="subject-count">95 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Anatomy</span><span>Physiology</span><span>Clinical</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+    <div class="subject-card geo" onclick="browseSubject('Geography')">
+      <div class="subject-emoji">🌍</div>
+      <div>
+        <div class="subject-name">Geography</div>
+        <div class="subject-count">51 note sets</div>
+      </div>
+      <div class="subject-chip">
+        <span>Physical</span><span>Human</span><span>Fieldwork</span>
+      </div>
+      <div class="subject-arrow">→</div>
+    </div>
+  </div>
+
+  <div class="subject-featured">
+    <h2>Popular right now</h2>
+    <div class="featured-row" id="featuredRow">
+      <span class="featured-subject-pill active" onclick="filterFeatured(this,'all')">🔥 All</span>
+      <span class="featured-subject-pill" onclick="filterFeatured(this,'Biology')">🧬 Biology</span>
+      <span class="featured-subject-pill" onclick="filterFeatured(this,'Mathematics')">📐 Maths</span>
+      <span class="featured-subject-pill" onclick="filterFeatured(this,'Chemistry')">⚗️ Chemistry</span>
+      <span class="featured-subject-pill" onclick="filterFeatured(this,'Psychology')">🧠 Psychology</span>
+      <span class="featured-subject-pill" onclick="filterFeatured(this,'History')">🏛️ History</span>
+      <span class="featured-subject-pill" onclick="filterFeatured(this,'Economics')">📊 Economics</span>
+    </div>
+    <div class="notes-grid" id="subjectFeaturedGrid" style="margin-top:24px;"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-topsellers">
+  <div class="topsellers-hero">
+    <div class="eyebrow">✦ Community Stars</div>
+    <h1>Top Sellers</h1>
+    <p>Meet the students and graduates turning their study notes into income. Verified sellers with thousands of happy buyers.</p>
+    <div class="ts-filter-row">
+      <button class="ts-filter-btn active" onclick="filterSellers(this,'all')">All time</button>
+      <button class="ts-filter-btn" onclick="filterSellers(this,'month')">This month</button>
+      <button class="ts-filter-btn" onclick="filterSellers(this,'week')">This week</button>
+      <button class="ts-filter-btn" onclick="filterSellers(this,'new')">🌟 Rising stars</button>
+    </div>
+  </div>
+
+  <div class="leaderboard">
+    <div class="leaderboard-header">
+      <div>#</div>
+      <div>Seller</div>
+      <div class="col-sales">Sales</div>
+      <div class="col-rating-h">Rating</div>
+      <div>Earned</div>
+    </div>
+    <div class="leaderboard-row gold" onclick="showSellerProfile('alex')">
+      <div class="rank-badge gold">🥇</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--highlight);">AL</div>
+        <div>
+          <div class="seller-row-name">Alex L.</div>
+          <div class="seller-row-sub">Biology · University of Oxford</div>
+          <span class="seller-row-badge badge-verified">✓ Verified</span>
+          <span class="seller-row-badge badge-top">🏆 Top Seller</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">2,840</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.97</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$24,108</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row silver" onclick="showSellerProfile('sarah')">
+      <div class="rank-badge silver">🥈</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--pink);">SM</div>
+        <div>
+          <div class="seller-row-name">Sarah M.</div>
+          <div class="seller-row-sub">Psychology · UCL</div>
+          <span class="seller-row-badge badge-verified">✓ Verified</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">1,943</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.93</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$17,420</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row bronze" onclick="showSellerProfile('dev')">
+      <div class="rank-badge bronze">🥉</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--highlight);">DP</div>
+        <div>
+          <div class="seller-row-name">Dev P.</div>
+          <div class="seller-row-sub">Mathematics · Imperial College</div>
+          <span class="seller-row-badge badge-verified">✓ Verified</span>
+          <span class="seller-row-badge badge-top">🏆 Top Seller</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">1,721</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.91</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$15,628</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row" onclick="showSellerProfile('noah')">
+      <div class="rank-badge">4</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--coral-soft);">NT</div>
+        <div>
+          <div class="seller-row-name">Noah T.</div>
+          <div class="seller-row-sub">Physics · University of Edinburgh</div>
+          <span class="seller-row-badge badge-verified">✓ Verified</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">1,480</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.89</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$12,914</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row" onclick="showSellerProfile('priya')">
+      <div class="rank-badge">5</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--mint);">PS</div>
+        <div>
+          <div class="seller-row-name">Priya S.</div>
+          <div class="seller-row-sub">Economics · LSE</div>
+          <span class="seller-row-badge badge-verified">✓ Verified</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">1,204</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.87</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$10,562</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row" onclick="showSellerProfile('emma')">
+      <div class="rank-badge">6</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--coral-soft);">ER</div>
+        <div>
+          <div class="seller-row-name">Emma R.</div>
+          <div class="seller-row-sub">Chemistry · University of Bristol</div>
+          <span class="seller-row-badge badge-new">🌟 Rising Star</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">897</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.85</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$7,811</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row" onclick="showSellerProfile('liam')">
+      <div class="rank-badge">7</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--highlight);">LK</div>
+        <div>
+          <div class="seller-row-name">Liam K.</div>
+          <div class="seller-row-sub">History · King's College London</div>
+          <span class="seller-row-badge badge-verified">✓ Verified</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">742</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.82</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$6,234</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+    <div class="leaderboard-row" onclick="showSellerProfile('chloe')">
+      <div class="rank-badge">8</div>
+      <div class="seller-row-info">
+        <div class="seller-row-avatar" style="background:var(--pink);">CB</div>
+        <div>
+          <div class="seller-row-name">Chloe B.</div>
+          <div class="seller-row-sub">English Literature · Durham</div>
+          <span class="seller-row-badge badge-new">🌟 Rising Star</span>
+        </div>
+      </div>
+      <div class="col-sales"><div class="col-stat">618</div><div class="col-stat-sub">notes sold</div></div>
+      <div class="col-rating-c col-rating"><span style="color:var(--coral);">★</span> 4.79</div>
+      <div><div class="col-stat" style="color:var(--mint-dark);">$4,960</div><div class="col-stat-sub">lifetime</div></div>
+    </div>
+  </div>
+
+  <div class="seller-spotlight">
+    <h2>Seller spotlights</h2>
+    <div class="spotlight-grid">
+      <div class="spotlight-card">
+        <div class="spotlight-avatar" style="background:var(--highlight);">AL</div>
+        <div class="spotlight-name">Alex L.</div>
+        <div class="spotlight-title">Biology Specialist · Oxford Graduate</div>
+        <div class="spotlight-stats">
+          <div class="spotlight-stat"><strong>14</strong><span>Note sets</span></div>
+          <div class="spotlight-stat"><strong>2.8K</strong><span>Sales</span></div>
+          <div class="spotlight-stat"><strong>4.97★</strong><span>Rating</span></div>
+        </div>
+        <div class="spotlight-tags">
+          <span class="spotlight-tag">Biology</span>
+          <span class="spotlight-tag">A-Level</span>
+          <span class="spotlight-tag">University</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:14px;line-height:1.5;">"I make notes that I wish I'd had when revising. Clear, concise, and exam-focused — every time."</p>
+        <button class="view-profile-btn" onclick="showScreen('browse')">View Notes →</button>
+      </div>
+      <div class="spotlight-card">
+        <div class="spotlight-avatar" style="background:var(--pink);">SM</div>
+        <div class="spotlight-name">Sarah M.</div>
+        <div class="spotlight-title">Psychology Expert · UCL Graduate</div>
+        <div class="spotlight-stats">
+          <div class="spotlight-stat"><strong>9</strong><span>Note sets</span></div>
+          <div class="spotlight-stat"><strong>1.9K</strong><span>Sales</span></div>
+          <div class="spotlight-stat"><strong>4.93★</strong><span>Rating</span></div>
+        </div>
+        <div class="spotlight-tags">
+          <span class="spotlight-tag">Psychology</span>
+          <span class="spotlight-tag">Cognitive</span>
+          <span class="spotlight-tag">Research</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:14px;line-height:1.5;">"I love making complex psychology concepts simple and memorable. My notes are colourful and easy to follow."</p>
+        <button class="view-profile-btn" onclick="showScreen('browse')">View Notes →</button>
+      </div>
+      <div class="spotlight-card">
+        <div class="spotlight-avatar" style="background:var(--highlight);">DP</div>
+        <div class="spotlight-name">Dev P.</div>
+        <div class="spotlight-title">Maths Tutor · Imperial College</div>
+        <div class="spotlight-stats">
+          <div class="spotlight-stat"><strong>11</strong><span>Note sets</span></div>
+          <div class="spotlight-stat"><strong>1.7K</strong><span>Sales</span></div>
+          <div class="spotlight-stat"><strong>4.91★</strong><span>Rating</span></div>
+        </div>
+        <div class="spotlight-tags">
+          <span class="spotlight-tag">Mathematics</span>
+          <span class="spotlight-tag">Calculus</span>
+          <span class="spotlight-tag">Statistics</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:14px;line-height:1.5;">"Maths doesn't have to be scary. I break everything down step by step with worked examples on every page."</p>
+        <button class="view-profile-btn" onclick="showScreen('browse')">View Notes →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="seller-notes-section">
+    <h2>Top sellers' best notes</h2>
+    <p>The highest-rated notes from our most trusted sellers</p>
+    <div class="notes-grid" id="topSellerNotesGrid"></div>
+  </div>
+</div>
+
+</main>
+</html>
